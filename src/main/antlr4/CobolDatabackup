@@ -1,0 +1,107 @@
+// CobolData.g4 (Same as in the Python example)
+
+grammar CobolData;
+
+// Parser Rules (start with lowercase)
+
+cobolProgram : dataDivision EOF;
+
+// In CobolData.g4
+
+//dataDivision : 'DATA' 'DIVISION' '.' (workingStorageSection | fileSection | linkageSection)*;
+
+//workingStorageSection : 'WORKING-STORAGE' 'SECTION' '.' (dataDescriptionEntry)+; // Changed * to +
+
+//fileSection : 'FILE' 'SECTION' '.' (fileDescriptionEntry)*; // Consider if this should also be +
+// (fileDescriptionEntry)+ if you also require at least one file entry
+
+//linkageSection : 'LINKAGE' 'SECTION' '.' (dataDescriptionEntry)+; // Changed * to +
+
+dataDivision : 'DATA' 'DIVISION' '.' (workingStorageSection | fileSection | linkageSection)*;
+
+workingStorageSection : 'WORKING-STORAGE' 'SECTION' '.' (dataDescriptionEntry)*;
+
+fileSection : 'FILE' 'SECTION' '.' (fileDescriptionEntry)*;
+
+linkageSection : 'LINKAGE' 'SECTION' '.' (dataDescriptionEntry)*;
+
+fileDescriptionEntry : level_number identifier '.' (recordDescriptionEntry)*;
+
+recordDescriptionEntry : level_number identifier '.' (dataDescriptionEntry)*;
+
+// You'll need corresponding lexer rules for these
+NUMERIC_LITERAL : ('+' | '-')? INTEGER ('.' INTEGER)?; // e.g., 123, -45.67
+NON_NUMERIC_LITERAL : '"' (~'"')* '"' | '\'' (~'\'')* '\''; // e.g., "HELLO", 'WORLD'
+FIGURATIVE_CONSTANT : 'ZERO' | 'ZEROS' | 'ZEROES' | 'SPACE' | 'SPACES' | 'QUOTE' | 'QUOTES' | 'HIGH-VALUE' | 'HIGH-VALUES' | 'LOW-VALUE' | 'LOW-VALUES'; // etc.
+//level88Entry : LEVEL_88 identifier 'VALUE' (literalsList (THROUGH_THRU literalsList)? )+ '.'; // 88 level has mandatory VALUE clause and can have multiple value ranges
+level88Entry : LEVEL_88 identifier 'VALUE' ('IS' | 'ARE')? literalsList (THROUGH_THRU literalsList)? ;
+
+//dataDescriptionEntry : level_number identifier (pictureClause)? (usageClause)? (occursClause)? (redefinesClause)? '.';
+//dataDescriptionEntry : level_number identifier (WS)? (pictureClause)? (usageClause)? (occursClause)? (redefinesClause)? (WS)? '.';
+//dataDescriptionEntry : level_number identifier (pictureClause)? (usageClause)? (occursClause)? (valueClause)? (level88Entry)? (redefinesClause)? '.';
+dataDescriptionEntry
+    : (LEVEL_01 | LEVEL_02_49) identifier
+        (pictureClause)?
+        (usageClause)?
+        (occursClause)?
+        (valueClause)? // Optional for standard items
+        (redefinesClause)? '.'
+    | level88Entry '.' // Level 88 is a distinct type of entry, must have its own dot
+    ;
+level_number : LEVEL_01 | LEVEL_02_49;
+
+//pictureClause : 'PIC' ('IS')? PICTURE_STRING;
+pictureClause : 'PIC' ('IS')? PICTURE;
+PICTURE : ( 'X' | 'A' | '9' | 'S' | 'V' | 'Z' | '$' | '*' | '+' | '-' | ',' | '.' | '0' | '/' | 'B' )+ ( '(' INTEGER ')' )? ;
+
+usageClause : 'USAGE' ('IS')? (DISPLAY | COMP | COMP_3 | COMP_5);
+
+occursClause : 'OCCURS' INTEGER ('TO' INTEGER 'DEPENDING' 'ON' IDENTIFIER)? ('TIMES')? ;
+
+redefinesClause : 'REDEFINES' IDENTIFIER;
+
+identifier : IDENTIFIER;
+
+fragment LETTER : [A-Z] ;
+fragment DIGIT  : [0-9] ;
+// Modified literal rule to handle multiple values (separated by spaces)
+literal : NUMERIC_LITERAL | NON_NUMERIC_LITERAL | FIGURATIVE_CONSTANT;
+
+literalsList : literal (WS+ literal)*; // For cases like VALUES "A" "B" "C"
+
+valueClause : 'VALUE' ('IS' | 'ARE')? literalsList (THROUGH_THRU literalsList)? ;
+
+
+// Add LEVEL_88 and THROUGH_THRU to Lexer Rules
+
+LEVEL_88 : '88';
+THROUGH_THRU : 'THROUGH' | 'THRU';
+// Lexer Rules (start with uppercase)
+
+LEVEL_01 : '01';
+LEVEL_02_49 : '0' [2-9] | [1-4] [0-9];
+
+//LEVEL_01 : '01';
+//LEVEL_02_49 : '0' [2-9] | [1-4] [0-9];
+IDENTIFIER
+    : [A-Z] ( LETTER | DIGIT | '-' )* ( LETTER | DIGIT )
+    | [A-Z] // Handles single-letter identifiers like 'A'
+    ;
+//IDENTIFIER : ([A-Z0-9'-'])+; // Simplified, COBOL identifiers are complex
+PICTURE_STRING : ('X' | '9' | 'S' | 'V' | 'Z' | '(' INTEGER ')')*; // Example characters
+
+INTEGER : [0-9]+;
+
+DISPLAY : 'DISPLAY';
+COMP : 'COMP';
+COMP_3 : 'COMP-3';
+COMP_5 : 'COMP-5';
+
+WS : [ \t\r\n]+ -> skip; // Skip whitespace
+
+COMMENT_LINE : '*' ~[\r\n]* -> skip; // Skip comment lines
+// In your CobolData.g4 parser section
+
+//valueClause : 'VALUE' ('IS' | 'ARE')? literal; // 'IS'/'ARE' are optional
+//literal : NUMERIC_LITERAL | NON_NUMERIC_LITERAL | FIGURATIVE_CONSTANT;
+

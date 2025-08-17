@@ -1,0 +1,169 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "title": "EMPLOYEE-FILE-RECORD",
+  "properties": {
+    "EMPLOYEE-HISTORY": {
+      "type": "object",
+      "title": "EMPLOYEE-HISTORY",
+      "properties": {
+        "HISTORY-SALARY": {
+          "multipleOf": 0.01,
+          "format": "decimal",
+          "cobol_pic": "9(7)V99",
+          "type": "number"
+        },
+        "HISTORY-YEAR": {
+          "cobol_pic": "9(4)",
+          "type": "integer"
+        },
+        "HISTORY-DEPT": {
+          "cobol_pic": "X(10)",
+          "type": "string",
+          "maxLength": 10
+        },
+        "HISTORY-POSITION": {
+          "cobol_pic": "X(20)",
+          "type": "string",
+          "maxLength": 20
+        }
+      }
+    },
+    "RECORD-FOOTER": {
+      "type": "object",
+      "title": "RECORD-FOOTER",
+      "properties": {
+        "RECORD-TYPE": {
+          "default": "\"F\"",
+          "cobol_pic": "X(1)",
+          "type": "string",
+          "maxLength": 1
+        }
+      }
+    },
+    "PAYROLL-INFO": {
+      "type": "object",
+      "title": "PAYROLL-INFO",
+      "properties": {
+        "BONUS-PAY": {
+          "multipleOf": 0.01,
+          "format": "decimal",
+          "cobol_pic": "9(5)V99",
+          "type": "number"
+        },
+        "TOTAL-PAY": {
+          "redefines": "BONUS-PAY",
+          "description": "Redefines BONUS-PAY",
+          "type": "object",
+          "title": "TOTAL-PAY",
+          "properties": {}
+        },
+        "BASIC-PAY": {
+          "multipleOf": 0.01,
+          "format": "decimal",
+          "cobol_pic": "9(7)V99",
+          "type": "number"
+        }
+      }
+    },
+    "EMPLOYEE-HEADER": {
+      "type": "object",
+      "title": "EMPLOYEE-HEADER",
+      "properties": {
+        "RUN-DATE": {
+          "default": "ZEROS",
+          "cobol_pic": "9(8)",
+          "type": "integer"
+        },
+        "COMPANY-CODE": {
+          "default": "\"ABC\"",
+          "cobol_pic": "X(3)",
+          "type": "string",
+          "maxLength": 3
+        }
+      }
+    },
+    "EMPLOYEE-DETAIL": {
+      "type": "object",
+      "title": "EMPLOYEE-DETAIL",
+      "properties": {
+        "EMP-ID": {
+          "cobol_pic": "9(6)",
+          "type": "integer"
+        },
+        "EMP-POSITION": {
+          "cobol_pic": "X(20)",
+          "type": "string",
+          "maxLength": 20
+        },
+        "EMP-NAME": {
+          "cobol_pic": "X(30)",
+          "type": "string",
+          "maxLength": 30
+        },
+        "EMP-GENDER": {
+          "description": "Conditional values: MALE, FEMALE",
+          "cobol_pic": "X",
+          "type": "string",
+          "maxLength": 1,
+          "enum": [
+            "M",
+            "F"
+          ]
+        },
+        "EMP-DEPARTMENT": {
+          "cobol_pic": "X(10)",
+          "type": "string",
+          "maxLength": 10
+        },
+        "EMP-ADDRESS": {
+          "type": "object",
+          "title": "EMP-ADDRESS",
+          "properties": {
+            "CITY": {
+              "cobol_pic": "X(20)",
+              "type": "string",
+              "maxLength": 20
+            },
+            "ZIP-CODE": {
+              "cobol_pic": "9(5)",
+              "type": "integer"
+            },
+            "STATE": {
+              "cobol_pic": "X(2)",
+              "type": "string",
+              "maxLength": 2
+            },
+            "ADDRESS-LINE-2": {
+              "cobol_pic": "X(40)",
+              "type": "string",
+              "maxLength": 40
+            },
+            "ADDRESS-LINE-1": {
+              "cobol_pic": "X(40)",
+              "type": "string",
+              "maxLength": 40
+            }
+          }
+        },
+        "EMP-SALARY": {
+          "multipleOf": 0.01,
+          "default": "0000000.00",
+          "format": "decimal",
+          "cobol_pic": "9(7)V99",
+          "type": "number"
+        },
+        "EMP-STATUS": {
+          "description": "Conditional values: ACTIVE, INACTIVE",
+          "cobol_pic": "X",
+          "type": "string",
+          "maxLength": 1,
+          "enum": [
+            "A",
+            "I"
+          ]
+        }
+      }
+    }
+  }
+}
